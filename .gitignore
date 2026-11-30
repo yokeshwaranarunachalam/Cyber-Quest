@@ -1,0 +1,17 @@
+# Maven build output
+target/
+
+# Compiled Java & JAR artifacts
+*.class
+*.jar
+
+# IDE settings
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+
+# OS files
+Thumbs.db
+.DS_Store
