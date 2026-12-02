@@ -15,3 +15,11 @@ target/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Android / Gradle build output
+.gradle/
+android/build/
+android/app/build/
+*.apk
+*.aab
+local.properties

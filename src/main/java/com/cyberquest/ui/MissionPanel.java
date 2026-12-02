@@ -23,6 +23,12 @@ public class MissionPanel {
     private final EncryptionMission encryptionMission;
     private String stationTitle = "CYBER LAB TERMINAL";
 
+    // UI telemetry helpers (streaks & last chosen button index without altering mission scoring rules)
+    private int phishingStreak = 0;
+    private int firewallStreak = 0;
+    private int encryptionStreak = 0;
+    private int lastSelectedIndex = -1;
+
     public MissionPanel(PhishingMission phishingMission,
                         FirewallMission firewallMission,
                         EncryptionMission encryptionMission) {
@@ -34,6 +40,7 @@ public class MissionPanel {
     public void openFor(MissionStation station) {
         this.open = true;
         this.finalResultsRequested = false;
+        this.lastSelectedIndex = -1;
         this.stationTitle = station.getTitle();
         if ("FIREWALL_CONTROL_STATION".equals(station.getId())) {
             this.activeMission = ActiveMission.LEVEL_2_FIREWALL;
@@ -54,6 +61,15 @@ public class MissionPanel {
     public FirewallMission getFirewallMission() { return firewallMission; }
     public EncryptionMission getEncryptionMission() { return encryptionMission; }
     public String getStationTitle() { return stationTitle; }
+    public int getLastSelectedIndex() { return lastSelectedIndex; }
+
+    public int getActiveStreak() {
+        return switch (activeMission) {
+            case LEVEL_1_PHISHING -> phishingStreak;
+            case LEVEL_2_FIREWALL -> firewallStreak;
+            case LEVEL_3_ENCRYPTION -> encryptionStreak;
+        };
+    }
 
     public boolean consumeFinalResultsRequested() {
         if (finalResultsRequested) {
@@ -84,9 +100,13 @@ public class MissionPanel {
                 boolean hitBtn2 = clicked && hud.hitButton(HudRenderer.BTN_MISSION_OPT_1, mx, my);
 
                 if (input.consumeOptionKeyPress(GLFW_KEY_1, GLFW_KEY_KP_1) || hitBtn1) {
+                    lastSelectedIndex = 0;
                     phishingMission.submitDecision(true);
+                    phishingStreak = phishingMission.isLastAnswerCorrect() ? phishingStreak + 1 : 0;
                 } else if (input.consumeOptionKeyPress(GLFW_KEY_2, GLFW_KEY_KP_2) || hitBtn2) {
+                    lastSelectedIndex = 1;
                     phishingMission.submitDecision(false);
+                    phishingStreak = phishingMission.isLastAnswerCorrect() ? phishingStreak + 1 : 0;
                 } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE)) {
                     close();
                 }
@@ -106,6 +126,8 @@ public class MissionPanel {
 
                 if (input.consumeKeyPress(GLFW_KEY_R) || hitRetry) {
                     phishingMission.reset();
+                    phishingStreak = 0;
+                    lastSelectedIndex = -1;
                 } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE) || hitReturn) {
                     close();
                 }
@@ -120,9 +142,13 @@ public class MissionPanel {
                 boolean hitBlock = clicked && hud.hitButton(HudRenderer.BTN_MISSION_OPT_1, mx, my);
 
                 if (input.consumeOptionKeyPress(GLFW_KEY_1, GLFW_KEY_KP_1) || hitAllow) {
+                    lastSelectedIndex = 0;
                     firewallMission.submitDecision(false);
+                    firewallStreak = firewallMission.isLastAnswerCorrect() ? firewallStreak + 1 : 0;
                 } else if (input.consumeOptionKeyPress(GLFW_KEY_2, GLFW_KEY_KP_2) || hitBlock) {
+                    lastSelectedIndex = 1;
                     firewallMission.submitDecision(true);
+                    firewallStreak = firewallMission.isLastAnswerCorrect() ? firewallStreak + 1 : 0;
                 } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE)) {
                     close();
                 }
@@ -142,6 +168,8 @@ public class MissionPanel {
 
                 if (input.consumeKeyPress(GLFW_KEY_R) || hitRetry) {
                     firewallMission.reset();
+                    firewallStreak = 0;
+                    lastSelectedIndex = -1;
                 } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE) || hitReturn) {
                     close();
                 }
@@ -157,11 +185,17 @@ public class MissionPanel {
                 boolean hit3 = clicked && hud.hitButton(HudRenderer.BTN_MISSION_OPT_2, mx, my);
 
                 if (input.consumeOptionKeyPress(GLFW_KEY_1, GLFW_KEY_KP_1) || hit1) {
+                    lastSelectedIndex = 0;
                     encryptionMission.submitOption(0);
+                    encryptionStreak = encryptionMission.isLastAnswerCorrect() ? encryptionStreak + 1 : 0;
                 } else if (input.consumeOptionKeyPress(GLFW_KEY_2, GLFW_KEY_KP_2) || hit2) {
+                    lastSelectedIndex = 1;
                     encryptionMission.submitOption(1);
+                    encryptionStreak = encryptionMission.isLastAnswerCorrect() ? encryptionStreak + 1 : 0;
                 } else if (input.consumeOptionKeyPress(GLFW_KEY_3, GLFW_KEY_KP_3) || hit3) {
+                    lastSelectedIndex = 2;
                     encryptionMission.submitOption(2);
+                    encryptionStreak = encryptionMission.isLastAnswerCorrect() ? encryptionStreak + 1 : 0;
                 } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE)) {
                     close();
                 }
@@ -184,6 +218,8 @@ public class MissionPanel {
 
                     if (input.consumeKeyPress(GLFW_KEY_R) || hitRetry) {
                         encryptionMission.reset();
+                        encryptionStreak = 0;
+                        lastSelectedIndex = -1;
                     } else if (input.consumeKeyPress(GLFW_KEY_V) || input.consumeEnterKeyPress() || hitResults) {
                         finalResultsRequested = true;
                         close();
@@ -193,6 +229,8 @@ public class MissionPanel {
                 } else {
                     if (input.consumeKeyPress(GLFW_KEY_R) || hitRetry) {
                         encryptionMission.reset();
+                        encryptionStreak = 0;
+                        lastSelectedIndex = -1;
                     } else if (input.consumeKeyPress(GLFW_KEY_ESCAPE) || hitReturn) {
                         close();
                     }

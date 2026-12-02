@@ -90,7 +90,7 @@ Modern cybersecurity training requires both spatial immersion and crisp, readabl
   - **Top-Right Level Progress Pills:** `[L1]`, `[L2]`, `[L3]` pills color-coded by Locked / Active / Cleared state.
   - **Floating 3D-Projected Waypoint Marker:** Projects active terminal or unlocked bulkhead door onto 2D screen space as a pulsing diamond reticle with live distance (`4.2m`).
   - **Dynamic Reticle & Context Prompt Pill:** 4-tick cyan crosshair expands on target hover; bottom pill displays glowing rounded prompt.
-- **`MISSION_PANEL` (Levels 1–3):** `920px+` (`82%` width) frosted terminal modal with segmented progress bar pips, colored threat badges, inset debrief panels, pixel-wrapped text, and auto-fitted hover-glow action buttons.
+- **`MISSION_PANEL` (Levels 1–3 — Cyber Threat Intelligence & Forensics Workstation):** `960px+` (`84%` width) frosted terminal modal framed with `14px` corner targeting brackets, pulsing `LIVE TELEMETRY // ACTIVE` LED, header sector/streak/progress pills, dot-grid + scanline sweep backdrop, a balanced two-column Forensic Layout (`64%` primary evidence pane + `34%` right reference/checklist sidebar), keycap/icon action buttons (`[1]`, `[2]`, `[3]`), and emerald/crimson instant verdict debrief overlays with live accuracy/clearance meters.
 - **`PAUSED` & `FINAL_RESULTS`:** Frosted-glass pause menu with telemetry strip and hover buttons; executive results debrief featuring glowing Rank Badge, 3-column KPI stat cards, and per-level completion cards.
 
 ### 5.2 Unified Control Scheme
@@ -172,7 +172,8 @@ c:/CYBER QUEST/
 | **0–7** | **Core Engine, Levels 1–3 & Campaign Loop** | `pom.xml`, `Main`, `engine/*`, `missions/*`, `ui/*` | OpenGL 3.3 Core window, AABB slide physics, Level 1–3 missions, 6-state `GameManager`, anti-exploit scoring & Desktop fat-JAR. |
 | **8** | **3-Room Lit 3D Facility** | `SceneRenderer`, `SecurityDoor`, `WorldManager`, `Room`, `InteractionSystem` | GLSL 330 Phong + beacon point lighting, procedural grids/seams, `Cyber Lab`, `Server Room`, `Digital Vault`, and door portals. |
 | **8.1** | **TrueType Atlas & Arrow Keys** | `HudRenderer`, `MissionPanel`, `Input`, `Main` | Replaced 7-segment stroke glyphs with TrueType OpenGL texture atlas, dynamic text measurement, and dual `WASD` + Arrow-key controls. |
-| **8.2** | **Tactical Glassmorphic UI/UX Overhaul** | `HudRenderer.java`, `Main.java`, `PROJECT_DETAILS.md` | Upgraded `HudRenderer` with GLSL 330 rounded-SDF panel/button shader (gradients, shadows, scanline header shimmer, mouse-hover glow & `>` chevron), dual `Segoe UI` + `Consolas` glyph atlases with `1px` shadows, `920px+` segmented modal terminal cards, 3-column Briefing/Results KPI cards, top compass & objective bar, `L1/L2/L3` progress pills, shield life pips, dynamic expanding reticle, and 3D-to-2D world-projected waypoint distance markers. |
+| **8.2** | **Tactical Glassmorphic UI/UX Overhaul** | `HudRenderer.java`, `Main.java`, `PROJECT_DETAILS.md` | Upgraded `HudRenderer` with GLSL 330 rounded-SDF panel/button shader (gradients, shadows, scanline header shimmer, mouse-hover glow & `>` chevron), dual `Segoe UI` + `Consolas` glyph atlases with `1px` shadows, segmented modal terminal cards, 3-column Briefing/Results KPI cards, top compass & objective bar, `L1/L2/L3` progress pills, shield life pips, dynamic expanding reticle, and 3D-to-2D world-projected waypoint distance markers. |
+| **8.3** | **Forensic Workstation Question UI & Environment Polish** | `CyberPropBuilder.java`, `SceneRenderer.java`, `Room.java`, `WorldManager.java`, `MissionPanel.java`, `HudRenderer.java`, `Main.java`, `PROJECT_DETAILS.md` | Upgraded 3D Cyber Lab & Server Room props, multi-point lighting, and translucent glass containment tanks; redesigned active mission question screens into two-column Cyber Threat Intelligence & Forensics Workstations with `14px` corner brackets, pulsing telemetry LEDs, streak badges, subtle dot-grid/scanline sweeps, structured metadata strips, right-hand forensic checklists/ACL rules/Caesar index sidebars, vector-icon keycap buttons, and emerald/crimson verdict overlays. |
 
 ---
 
@@ -184,6 +185,7 @@ c:/CYBER QUEST/
 | **TC-02** | Rounded-SDF & Hover UI | Hover over buttons on Menu, Briefing, L1–3, Pause, Results | Panels show smooth rounded corners, vertical gradients & shadows; hovered buttons glow & show `>`. | **VERIFIED IN CODE** |
 | **TC-03** | Dual Font Atlas Readability | Inspect titles, badges, wrapped debriefs & buttons | `Segoe UI` headers and `Consolas` body text render crisp with zero border clipping/overflow. | **VERIFIED IN CODE** |
 | **TC-04** | Exploring HUD & Waypoints | Walk & rotate camera across `Cyber Lab`, `Server Room`, `Digital Vault` | Compass ticks rotate smoothly; top-right `L1/L2/L3` pills reflect unlocks; floating diamond marker tracks distance in meters. | **VERIFIED IN CODE** |
+| **TC-05** | Forensic Workstation Question UI | Inspect questions & submit answers in Levels 1, 2, & 3 | Two-column forensic layout eliminates empty voids; right checklists/policies/Caesar indices, corner brackets, scanline sweep, streak pills, and emerald/crimson `ANALYST DEBRIEF` overlays render cleanly with dual input support. | **VERIFIED IN CODE** |
 
 ---
 

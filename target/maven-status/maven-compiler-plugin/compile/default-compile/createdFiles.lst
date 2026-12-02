@@ -6,6 +6,7 @@ com\cyberquest\world\AABB.class
 com\cyberquest\ui\MissionPanel.class
 com\cyberquest\world\Room$PointLight.class
 com\cyberquest\missions\FirewallMission.class
+com\cyberquest\ui\HudRenderer$GlyphIcon.class
 com\cyberquest\world\Room.class
 com\cyberquest\missions\NetworkPacketChallenge.class
 com\cyberquest\missions\PhishingMission.class

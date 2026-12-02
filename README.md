@@ -1,6 +1,6 @@
 # 🛡️ CYBER QUEST
 
-**A First-Person 3D Cybersecurity Mission Game built with Java 17, LWJGL 3, and OpenGL 3.3 Core.**
+**A First-Person 3D Cybersecurity Mission Game built with Java 17 — available for Desktop (LWJGL 3 / OpenGL 3.3 Core) and Android (OpenGL ES 3.0).**
 
 Immerse yourself in a three-sector cybersecurity operations facility. Walk through GLSL 330-lit corridors, interact with mission terminals, and prove your skills across phishing detection, firewall defense, and cryptography — all wrapped in a tactical glassmorphic HUD inspired by AAA sci-fi interfaces.
 
@@ -44,16 +44,18 @@ Immerse yourself in a three-sector cybersecurity operations facility. Walk throu
 | Component | Version / Details |
 |-----------|-------------------|
 | **Language** | Java 17 LTS |
-| **Window & Input** | LWJGL 3.3.3 (GLFW bindings) |
-| **Rendering** | OpenGL 3.3 Core Profile, GLSL `#version 330 core` |
-| **Build Tool** | Apache Maven 3.8+ |
-| **Packaging** | `maven-shade-plugin 3.5.1` → self-contained fat JAR |
-| **Font Rasterization** | `java.awt.Font` / `Graphics2D` → OpenGL texture atlases at startup |
+| **Desktop Window & Input** | LWJGL 3.3.3 (GLFW bindings), OpenGL 3.3 Core (`#version 330 core`) |
+| **Desktop Build & Packaging** | Apache Maven 3.8+, `maven-shade-plugin 3.5.1` → fat JAR |
+| **Android Graphics & Input** | Pure Android SDK (`GLSurfaceView`), OpenGL ES 3.0 (`#version 300 es`), Multi-Touch |
+| **Android Build Tooling** | Android Gradle Plugin `8.2.2`, Gradle `8.5`, `compileSdk 34`, `minSdk 26` |
+| **Font Rasterization** | Desktop `java.awt.Font` / Android `Bitmap` + `Canvas` + `Paint` → OpenGL texture atlases |
 | **External Assets** | **None** — all geometry, shaders, and fonts are procedural / system-derived |
 
 ---
 
 ## 🎮 Controls
+
+### Desktop (Keyboard + Mouse)
 
 | Action | Key / Input |
 |--------|-------------|
@@ -63,6 +65,16 @@ Immerse yourself in a three-sector cybersecurity operations facility. Walk throu
 | **Select Option** | `1` / `2` / `3` or Mouse Click |
 | **Retry Mission** | `R` |
 | **Pause / Back** | `ESC` — Close terminal / Open pause menu / Exit |
+
+### Android (Multi-Touch Landscape)
+
+| Action | Touch Control |
+|--------|---------------|
+| **Move** | Bottom-left translucent **Virtual Joystick** |
+| **Look** | Drag anywhere on the **right half** of the screen |
+| **Interact / Open Door** | Floating **INTERACT** button (glows cyan/emerald in range) |
+| **Pause / Results** | Top-right **PAUSE** button (plus **RESULTS** when all sectors are cleared) |
+| **Menus & Missions** | Single-tap on any rendered button or answer option |
 
 ---
 
@@ -112,13 +124,44 @@ Or simply **double-click** `CYBER-QUEST.jar` on your Desktop.
 
 ---
 
+## 📱 Build Android APK (Android Studio)
+
+1. Open **Android Studio** (Hedgehog / Iguana or newer with JDK 17).
+2. Choose **File → Open** and select the `android/` subdirectory (`CYBER QUEST/android`).
+3. Allow Android Studio to sync Gradle `8.5` with AGP `8.2.2` (`compileSdk 34`, `minSdk 26`, zero external dependencies).
+4. Select **Build → Build Bundle(s) / APK(s) → Build APK(s)** (or run `./gradlew assembleDebug` inside `android/`).
+5. Install the generated debug APK onto a physical Android 8.0+ device or emulator (`android/app/build/outputs/apk/debug/app-debug.apk`), or click **Run ▶** directly in Android Studio.
+
+---
+
 ## 📁 Project Structure
 
 ```
 CYBER QUEST/
-├── pom.xml                          # Maven build config & shade plugin (fat JAR → Desktop)
+├── pom.xml                          # Desktop Maven config & shade plugin (fat JAR → Desktop)
 ├── README.md                        # This file
 ├── PROJECT_DETAILS.md               # Detailed Project Report (DPR) — full architecture docs
+│
+├── android/                         # Self-contained Android Studio Gradle module (OpenGL ES 3.0)
+│   ├── settings.gradle
+│   ├── build.gradle
+│   ├── gradle.properties
+│   ├── gradle/wrapper/gradle-wrapper.properties
+│   └── app/
+│       ├── build.gradle             # AGP 8.2.2, compileSdk 34, minSdk 26, Java 17
+│       └── src/main/
+│           ├── AndroidManifest.xml
+│           ├── res/values/          # strings.xml, styles.xml
+│           └── java/com/cyberquest/android/
+│               ├── MainActivity.java
+│               ├── GameGLSurfaceView.java
+│               ├── GameRenderer.java
+│               ├── engine/          # Camera, TouchController, GameManager
+│               ├── graphics/        # SceneRenderer (GLSL ES 3.00)
+│               ├── world/           # AABB, Room, SecurityDoor, WorldManager
+│               ├── interaction/     # MissionStation, InteractionSystem
+│               ├── missions/        # Level 1–3 challenges & controllers
+│               └── ui/              # HudRenderer (Bitmap atlas), MissionPanel
 │
 └── src/
     └── main/
