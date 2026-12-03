@@ -124,6 +124,35 @@ Or simply **double-click** `CYBER-QUEST.jar` on your Desktop.
 
 ---
 
+## 🐳 Docker Hub & 24/7 Cloud Container Deployment
+
+### 1. Run the Docker Hub Image Locally (`noVNC` on Port `6080`)
+
+1. Pull the pre-built multi-stage Linux image (`Java 17 + Mesa Software OpenGL + Xvfb + x11vnc + noVNC`):
+   ```bash
+   docker pull yokeshwaran07/cyber-quest:latest
+   ```
+2. Start the headless 3D container exposing browser-accessible noVNC on port `6080`:
+   ```bash
+   docker run -d -p 6080:6080 --name cyber-quest yokeshwaran07/cyber-quest:latest
+   ```
+3. Open `http://localhost:6080/vnc.html?autoconnect=true&resize=scale` in any web browser (or connect directly through the `docs/index.html` GitHub Pages portal).
+
+### 2. Host 24/7 on Render, Koyeb, or Hugging Face Spaces
+
+1. **Render / Koyeb:** Create a new **Web Service** backed by Docker image `docker.io/yokeshwaran07/cyber-quest:latest` (or connect this repository's `Dockerfile`), set the exposed container port to **`6080`**, and deploy.
+2. **Hugging Face Spaces:** Create a new **Docker Space**, push or sync `Dockerfile` (with `app_port: 6080` in the Space `README.md` YAML metadata), and wait 30–50 seconds for container initialization.
+3. Paste your live HTTPS container URL into the **Live Cloud Server** bar on the GitHub Pages portal (`docs/index.html`) to stream the 3D simulator directly in-browser.
+
+### 3. Enable Automated GitHub Pages (`github.io`) Deployment
+
+1. Push `docs/index.html`, `docs/.nojekyll`, and `.github/workflows/deploy-pages.yml` to the `main` branch.
+2. Open your repository on GitHub and navigate to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+3. Wait for the **Deploy CYBER QUEST Portal to GitHub Pages** workflow to succeed (or trigger it manually via **Actions → Run workflow**).
+4. Access your published portal at `https://yokeshwaranarunachalam.github.io/Cyber-Quest/` (or `https://2117250020528-yokeshwaran.github.io` if hosted from a user-site repo).
+
+---
+
 ## 📱 Build Android APK (Android Studio)
 
 1. Open **Android Studio** (Hedgehog / Iguana or newer with JDK 17).

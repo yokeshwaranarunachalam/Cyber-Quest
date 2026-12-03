@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER QUEST — 3D Forensic Cybersecurity Simulation &amp; Containerized Lab</title>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --violet: #6d28d9;
+      --violet-soft: #ede9fe;
+      --terminal-bg: #0f172a;
+      --terminal-border: #1e293b;
+      --syntax: #38bdf8;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header & Identity Bar */
+    .site-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .identity-strip {
+      background: var(--terminal-bg);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 8px 20px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .identity-strip span { color: var(--syntax); }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    /* Main Sections */
+    main { padding: 32px 0 56px; }
+    section { margin-bottom: 40px; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    /* Live noVNC Viewport Controls */
+    .viewport-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .url-input {
+      flex: 1 1 320px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid #bae6fd;
+    }
+
+    .status-badge.live {
+      background: var(--emerald-soft);
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .status-badge.live .status-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22);
+    }
+
+    .viewport-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 620px;
+      background: var(--terminal-bg);
+      border: 1px solid var(--terminal-border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .viewport-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--terminal-bg);
+    }
+
+    .viewport-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #e2e8f0;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+    }
+
+    .viewport-placeholder h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .viewport-placeholder p {
+      margin: 0 0 18px;
+      max-width: 580px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .viewport-note {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.9rem;
+    }
+
+    /* Grids & Cards */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .meta-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    /* Terminal Command Cards */
+    .cli-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .cli-card {
+      background: var(--terminal-bg);
+      border: 1px solid var(--terminal-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      color: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cli-meta {
+      flex: 1 1 540px;
+      min-width: 0;
+    }
+
+    .cli-step {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .cli-cmd {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .cli-cmd .hl { color: var(--syntax); font-weight: 700; }
+
+    .btn-copy {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      min-width: 96px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-copy:hover {
+      background: #334155;
+      border-color: var(--syntax);
+    }
+
+    .btn-copy.copied {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* Interactive 3D Facility Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-cyan { background: var(--accent-soft); color: var(--accent-hover); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-violet { background: var(--violet-soft); color: var(--violet); }
+
+    .spec-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+    }
+    .spec-list li { margin-bottom: 6px; }
+
+    .control-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .control-row:last-child { border-bottom: 0; }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 8px;
+      color: var(--text-main);
+    }
+
+    /* Cross-Platform Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 28px 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .tab-panel.active { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .viewport-frame-wrap { height: 420px; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="identity-strip">
+      <span>REG NO: 2117250020528</span> &bull; YOKESHWARAN A &bull; B.E. CSE &bull; RAJALAKSHMI INSTITUTE OF TECHNOLOGY
+    </div>
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>CYBER QUEST</h1>
+        <p>3D Forensic Cybersecurity Simulation &amp; Containerized Lab</p>
+      </div>
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a class="nav-link" href="#cloud-viewport">Live Cloud Server</a>
+        <a class="nav-link" href="#docker-panel">Docker Deployment</a>
+        <a class="nav-link" href="#facility-missions">3D Facility &amp; Missions</a>
+        <a class="nav-link" href="#architecture-matrix">Multi-Platform Architecture</a>
+        <a class="btn btn-outline" href="https://hub.docker.com/r/yokeshwaran07/cyber-quest" target="_blank" rel="noopener noreferrer">Docker Hub</a>
+        <a class="btn btn-primary" href="https://github.com/yokeshwaranarunachalam/Cyber-Quest" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SECTION 2: LIVE 24/7 CLOUD CONTAINER VIEWPORT -->
+    <section id="cloud-viewport">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Interactive Remote Lab // Port 6080 noVNC</span>
+          <h2>Live 24/7 Cloud Container Viewport &amp; Launcher</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="viewport-controls">
+          <input
+            id="novncUrlInput"
+            class="url-input"
+            type="url"
+            value="http://localhost:6080/vnc.html?autoconnect=true&resize=scale"
+            placeholder="Paste Render, Koyeb, Hugging Face Spaces, or http://localhost:6080 URL..."
+            aria-label="noVNC Stream URL"
+          />
+          <button id="connectBtn" class="btn btn-emerald" type="button">Connect Live Viewport</button>
+          <button id="fullscreenBtn" class="btn btn-primary" type="button">Open Fullscreen Tab</button>
+          <button id="presetLocalBtn" class="btn btn-outline" type="button">Local Docker :6080</button>
+          <button id="resetUrlBtn" class="btn btn-outline" type="button">Clear / Reset</button>
+        </div>
+
+        <div class="status-row">
+          <div id="streamBadge" class="status-badge">
+            <span class="status-dot"></span>
+            <span id="streamStatusText">READY TO CONNECT</span>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);">
+            Target Endpoint: <strong id="activeEndpointLabel">http://localhost:6080/vnc.html?autoconnect=true&amp;resize=scale</strong>
+          </div>
+        </div>
+
+        <div class="viewport-frame-wrap">
+          <iframe
+            id="novncFrame"
+            title="CYBER QUEST Live noVNC Viewport"
+            allow="clipboard-read; clipboard-write; fullscreen"
+            hidden
+          ></iframe>
+          <div id="viewportPlaceholder" class="viewport-placeholder">
+            <h3>CYBER QUEST Headless OpenGL Stream (1280&times;720 noVNC)</h3>
+            <p>
+              Start your local Docker container or paste a live cloud deployment URL (Render, Koyeb, or Hugging Face Spaces) above, then click <strong>Connect Live Viewport</strong> to interact directly inside the browser.
+            </p>
+            <button id="placeholderConnectBtn" class="btn btn-emerald" type="button">Connect to Configured Stream</button>
+          </div>
+        </div>
+
+        <div class="viewport-note">
+          <strong>Troubleshooting &amp; Cold-Start Note:</strong> Free-tier cloud containers (Render, Koyeb, Hugging Face Spaces) may take <strong>30&ndash;50 seconds</strong> to wake on first boot before Xvfb + OpenGL streaming begins. If your browser blocks an <code>http://localhost:6080</code> iframe on an <code>https://</code> site, use <strong>Open Fullscreen Tab</strong> or connect an HTTPS cloud URL.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DOCKER HUB REGISTRY & ONE-CLICK CLI DEPLOYMENT -->
+    <section id="docker-panel">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Container Registry // Docker Hub</span>
+          <h2>Docker Hub Registry &amp; One-Click CLI Deployment</h2>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="meta-card">
+          <div class="meta-label">Image Tag</div>
+          <div class="meta-value">docker.io/yokeshwaran07/cyber-quest:latest</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Base Runtime</div>
+          <div class="meta-value">Eclipse Temurin JRE 17 + Mesa Software OpenGL + Xvfb + x11vnc + noVNC</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Exposed Port</div>
+          <div class="meta-value">6080 / HTTP WebSocket</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Display Resolution</div>
+          <div class="meta-value">1280x720x24</div>
+        </div>
+      </div>
+
+      <div class="cli-grid">
+        <div class="cli-card">
+          <div class="cli-meta">
+            <div class="cli-step">Step 01 // Pull Pre-Built Image</div>
+            <div class="cli-cmd"><span class="hl">docker pull</span> yokeshwaran07/cyber-quest:latest</div>
+          </div>
+          <button class="btn-copy" type="button" data-copy="docker pull yokeshwaran07/cyber-quest:latest">Copy</button>
+        </div>
+
+        <div class="cli-card">
+          <div class="cli-meta">
+            <div class="cli-step">Step 02 // Launch Headless 3D Lab Container</div>
+            <div class="cli-cmd"><span class="hl">docker run -d -p</span> 6080:6080 <span class="hl">--name</span> cyber-quest yokeshwaran07/cyber-quest:latest</div>
+          </div>
+          <button class="btn-copy" type="button" data-copy="docker run -d -p 6080:6080 --name cyber-quest yokeshwaran07/cyber-quest:latest">Copy</button>
+        </div>
+
+        <div class="cli-card">
+          <div class="cli-meta">
+            <div class="cli-step">Step 03 // Browser noVNC Access URL</div>
+            <div class="cli-cmd"><span class="hl">http://localhost:6080/vnc.html</span></div>
+          </div>
+          <button class="btn-copy" type="button" data-copy="http://localhost:6080/vnc.html">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE 3D FACILITY ROOMS & MISSIONS -->
+    <section id="facility-missions">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Three Interconnected Sectors // Sequential 70% Clearance</span>
+          <h2>3D Facility Rooms &amp; Forensic Missions Explorer</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tab-bar" role="tablist" aria-label="Facility Sectors">
+          <button class="tab-btn active" type="button" data-tab="sector1">01 // Cyber Lab (Phishing)</button>
+          <button class="tab-btn" type="button" data-tab="sector2">02 // Server Room (Firewall)</button>
+          <button class="tab-btn" type="button" data-tab="sector3">03 // Digital Vault (Encryption)</button>
+        </div>
+
+        <div id="sector1" class="tab-panel active">
+          <div>
+            <span class="pill pill-cyan">SECTOR 01 &bull; PHISHING HUNTER</span>
+            <h3 style="margin: 0 0 8px;">Cyber Lab — Human-Layer Threat Forensics</h3>
+            <p style="margin: 0; color: var(--text-secondary);">
+              Cool slate-blue laboratory lit by overhead cyan light strips, angled dual monitors, glowing cyan data-core vials, and a translucent glass containment tank housing a rotating holographic cube.
+            </p>
+            <ul class="spec-list">
+              <li><strong>Mission Objective:</strong> Inspect 6 realistic emails for spoofed domains, coercive urgency, credential harvesters, and macro-enabled attachments.</li>
+              <li><strong>Scoring &amp; Gate:</strong> <code>+100</code> correct / <code>-25</code> error; pass at <strong>&ge; 70% (420 / 600 pts)</strong> to unlock the North bulkhead door to the Server Room.</li>
+              <li><strong>Forensic Workstation UI:</strong> Envelope metadata strip, suspicious URL callouts, and 4-vector forensic inspection checklist.</li>
+            </ul>
+          </div>
+          <div class="control-box">
+            <div class="meta-label">Simulation Controls</div>
+            <div class="control-row"><span>Move Player</span><span><span class="kbd">WASD</span> / <span class="kbd">Arrows</span></span></div>
+            <div class="control-row"><span>Camera Look</span><span class="kbd">Mouse</span></div>
+            <div class="control-row"><span>Interact w/ Terminal &amp; Doors</span><span><span class="kbd">SPACE</span> / <span class="kbd">E</span></span></div>
+            <div class="control-row"><span>Submit Decision</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> or Click</span></div>
+            <div class="control-row"><span>Pause / Return</span><span class="kbd">ESC</span></div>
+          </div>
+        </div>
+
+        <div id="sector2" class="tab-panel">
+          <div>
+            <span class="pill pill-amber">SECTOR 02 &bull; FIREWALL DEFENDER</span>
+            <h3 style="margin: 0 0 8px;">Server Room — Perimeter Packet Inspection</h3>
+            <p style="margin: 0; color: var(--text-secondary);">
+              Deep charcoal data center lined with beveled server rack cabinets, amber blade LEDs, industrial ceiling trusses, floor cable conduits, and a curved multi-screen console beneath a floating holographic firewall shield.
+            </p>
+            <ul class="spec-list">
+              <li><strong>Mission Objective:</strong> Analyze 8 live network packets (Source/Destination IP, Port, Protocol, DPI payload summary) and enforce <code>ALLOW</code> vs <code>BLOCK</code>.</li>
+              <li><strong>Threat Scenarios:</strong> SSH brute-force (22), public RDP ingress (3389), reverse shell C2 beacons (4444), SMB sweeps (445), and DNS exfiltration (53).</li>
+              <li><strong>Scoring &amp; Gate:</strong> Pass at <strong>&ge; 70% (560 / 800 pts)</strong> to unlock the Digital Vault bulkhead.</li>
+            </ul>
+          </div>
+          <div class="control-box">
+            <div class="meta-label">Firewall ACL Rules</div>
+            <div class="control-row"><span>Verified HTTPS / TLS</span><span class="kbd">ALLOW (443)</span></div>
+            <div class="control-row"><span>NIST NTP &amp; Internal DB</span><span class="kbd">ALLOW (123 / 5432)</span></div>
+            <div class="control-row"><span>Brute-Force SSH / RDP</span><span class="kbd">BLOCK (22 / 3389)</span></div>
+            <div class="control-row"><span>Reverse Shell / SMB / Exfil</span><span class="kbd">BLOCK (4444 / 445 / 53)</span></div>
+          </div>
+        </div>
+
+        <div id="sector3" class="tab-panel">
+          <div>
+            <span class="pill pill-violet">SECTOR 03 &bull; ENCRYPTION MASTER</span>
+            <h3 style="margin: 0 0 8px;">Digital Vault — Cryptographic Decryption &amp; Victory</h3>
+            <p style="margin: 0; color: var(--text-secondary);">
+              High-security obsidian chamber framed by four structural gold-and-violet security pillars and a raised central vault dais protecting the Encryption Master terminal.
+            </p>
+            <ul class="spec-list">
+              <li><strong>Mission Objective:</strong> Solve 6 puzzles spanning Caesar Shift ciphers, symbol/Atbash substitutions, and applied cryptography (Asymmetric keys &amp; Argon2/bcrypt hashing).</li>
+              <li><strong>Vault Unlock &amp; Ranks:</strong> Clear at <strong>&ge; 70% (420 / 600 pts)</strong> to trigger Digital Vault Unlock and earn final Rank (<em>Cyber Explorer</em>, <em>Security Defender</em>, or <em>Cyber Guardian</em>).</li>
+              <li><strong>Session Integrity:</strong> Anti-exploit validated scoring + 3 session shield lives.</li>
+            </ul>
+          </div>
+          <div class="control-box">
+            <div class="meta-label">Achievement Rank Thresholds</div>
+            <div class="control-row"><span>Cyber Guardian</span><span class="kbd">All 3 &amp; &ge; 1800 PTS</span></div>
+            <div class="control-row"><span>Security Defender</span><span class="kbd">L1+L2 or &lt; 1800 PTS</span></div>
+            <div class="control-row"><span>Cyber Explorer</span><span class="kbd">Level 1 Cleared</span></div>
+            <div class="control-row"><span>Max Session Total</span><span class="kbd">2,900 PTS</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CROSS-PLATFORM ARCHITECTURE MATRIX -->
+    <section id="architecture-matrix">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Unified Codebase // Zero External Asset Paths</span>
+          <h2>Cross-Platform Architecture Matrix</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform Edition</th>
+              <th>Graphics &amp; Runtime Stack</th>
+              <th>Input &amp; Display</th>
+              <th>Build &amp; Packaging Artifact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Desktop Edition</strong></td>
+              <td>Java 17 LTS + LWJGL 3.3.3 + OpenGL 3.3 Core (<code>#version 330 core</code>) + Runtime AWT TrueType Atlases</td>
+              <td><code>WASD</code> / Arrow Keys + Mouse Look, <code>1280&times;720</code> V-Sync Window</td>
+              <td><code>mvn clean package</code> &rarr; Shaded Fat JAR (<code>CYBER-QUEST.jar</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Cloud / Linux Container</strong></td>
+              <td>Multi-Stage <code>Dockerfile</code> (Maven 3.9 Builder &rarr; Eclipse Temurin 17 JRE + Mesa Software OpenGL + Xvfb + x11vnc + noVNC)</td>
+              <td>Browser-accessible noVNC WebSocket stream on port <code>6080</code> (<code>1280x720x24</code>)</td>
+              <td><code>docker.io/yokeshwaran07/cyber-quest:latest</code></td>
+            </tr>
+            <tr>
+              <td><strong>Android Companion App</strong></td>
+              <td>Pure Android SDK (<code>GLSurfaceView</code>) + OpenGL ES 3.0 (<code>#version 300 es</code>) + Canvas Bitmap Font Atlas</td>
+              <td>Multi-Touch Virtual Joystick + Right-Screen Look + Floating Action Buttons</td>
+              <td><code>android/</code> Gradle 8.5 / AGP 8.2.2 APK (<code>minSdk 26</code>, <code>compileSdk 34</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>CYBER QUEST</strong> &bull; Built by <strong>Yokeshwaran A</strong> (Reg. No: <code>2117250020528</code>, Rajalakshmi Institute of Technology).<br />
+        Dual-domain GitHub Pages ready: <code>yokeshwaranarunachalam.github.io/Cyber-Quest/</code> &amp; <code>2117250020528-yokeshwaran.github.io</code>.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/yokeshwaranarunachalam/Cyber-Quest" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://hub.docker.com/r/yokeshwaran07/cyber-quest" target="_blank" rel="noopener noreferrer">Docker Hub Registry</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cyberquest_novnc_url";
+      const DEFAULT_URL = "http://localhost:6080/vnc.html?autoconnect=true&resize=scale";
+
+      const urlInput = document.getElementById("novncUrlInput");
+      const frame = document.getElementById("novncFrame");
+      const placeholder = document.getElementById("viewportPlaceholder");
+      const streamBadge = document.getElementById("streamBadge");
+      const streamStatusText = document.getElementById("streamStatusText");
+      const activeEndpointLabel = document.getElementById("activeEndpointLabel");
+
+      function normalizeNoVncUrl(raw) {
+        let val = (raw || "").trim();
+        if (!val) return DEFAULT_URL;
+        if (!/^https?:\/\//i.test(val)) {
+          val = "https://" + val;
+        }
+        try {
+          const parsed = new URL(val);
+          let path = parsed.pathname.replace(/\/+$/, "");
+          if (!path.endsWith("/vnc.html")) {
+            path = path + "/vnc.html";
+          }
+          parsed.pathname = path || "/vnc.html";
+          if (!parsed.searchParams.has("autoconnect")) {
+            parsed.searchParams.set("autoconnect", "true");
+          }
+          if (!parsed.searchParams.has("resize")) {
+            parsed.searchParams.set("resize", "scale");
+          }
+          return parsed.toString();
+        } catch (e) {
+          return val;
+        }
+      }
+
+      function updateLabel(url) {
+        activeEndpointLabel.textContent = url;
+      }
+
+      function setConnected(url) {
+        const cleanUrl = normalizeNoVncUrl(url);
+        urlInput.value = cleanUrl;
+        localStorage.setItem(STORAGE_KEY, cleanUrl);
+        updateLabel(cleanUrl);
+        frame.src = cleanUrl;
+        frame.hidden = false;
+        placeholder.style.display = "none";
+        streamBadge.classList.add("live");
+        streamStatusText.textContent = "STREAMING LIVE";
+      }
+
+      function resetViewport() {
+        localStorage.removeItem(STORAGE_KEY);
+        urlInput.value = DEFAULT_URL;
+        updateLabel(DEFAULT_URL);
+        frame.removeAttribute("src");
+        frame.hidden = true;
+        placeholder.style.display = "flex";
+        streamBadge.classList.remove("live");
+        streamStatusText.textContent = "READY TO CONNECT";
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        urlInput.value = saved;
+        updateLabel(saved);
+      }
+
+      document.getElementById("connectBtn").addEventListener("click", function () {
+        setConnected(urlInput.value);
+      });
+
+      document.getElementById("placeholderConnectBtn").addEventListener("click", function () {
+        setConnected(urlInput.value);
+      });
+
+      document.getElementById("fullscreenBtn").addEventListener("click", function () {
+        const cleanUrl = normalizeNoVncUrl(urlInput.value);
+        urlInput.value = cleanUrl;
+        localStorage.setItem(STORAGE_KEY, cleanUrl);
+        updateLabel(cleanUrl);
+        window.open(cleanUrl, "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("presetLocalBtn").addEventListener("click", function () {
+        urlInput.value = DEFAULT_URL;
+        updateLabel(DEFAULT_URL);
+        localStorage.setItem(STORAGE_KEY, DEFAULT_URL);
+      });
+
+      document.getElementById("resetUrlBtn").addEventListener("click", resetViewport);
+
+      // Copy Buttons
+      document.querySelectorAll(".btn-copy").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const text = btn.getAttribute("data-copy") || "";
+          const showCopied = function () {
+            const orig = btn.textContent;
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = orig;
+              btn.classList.remove("copied");
+            }, 2000);
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+              fallbackCopy(text, showCopied);
+            });
+          } else {
+            fallbackCopy(text, showCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      // Facility Sector Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) { b.classList.remove("active"); });
+          tabPanels.forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active");
+          const targetPanel = document.getElementById(targetId);
+          if (targetPanel) targetPanel.classList.add("active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
