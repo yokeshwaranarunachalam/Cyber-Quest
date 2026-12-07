@@ -17,17 +17,19 @@ RUN mkdir -p /build/dist /root/Desktop /build/linux-jars /build/linux-unpack && 
     for j in /build/linux-jars/*.jar; do jar xf "$j"; done && \
     jar uf /build/CYBER-QUEST.jar -C /build/linux-unpack linux
 
-# Stage 2: Headless OpenGL + Xvfb + x11vnc + noVNC browser runtime
+# Stage 2: Headless OpenGL + Xvfb + Fluxbox + x11vnc + noVNC browser runtime
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 ENV DEBIAN_FRONTEND=noninteractive \
     DISPLAY=:99 \
+    PORT=6080 \
     LIBGL_ALWAYS_SOFTWARE=1
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         xvfb \
+        fluxbox \
         x11vnc \
         novnc \
         websockify \
@@ -45,11 +47,14 @@ COPY --from=builder /build/CYBER-QUEST.jar /app/CYBER-QUEST.jar
 RUN printf '%s\n' \
     '#!/usr/bin/env bash' \
     'set -e' \
-    'Xvfb :99 -screen 0 1280x720x24 &' \
+    'export DISPLAY=:99' \
+    'rm -f /tmp/.X99-lock /tmp/.X11-unix/X99' \
+    'Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset &' \
     'for i in $(seq 1 30); do [ -S /tmp/.X11-unix/X99 ] && break; sleep 0.2; done' \
-    'x11vnc -display :99 -nopw -listen localhost -xkb -forever -quiet &' \
-    'websockify --web=/usr/share/novnc 6080 localhost:5900 &' \
-    'exec java -jar /app/CYBER-QUEST.jar' \
+    'if command -v fluxbox >/dev/null 2>&1; then fluxbox >/dev/null 2>&1 & fi' \
+    'x11vnc -display :99 -rfbport 5900 -listen localhost -forever -shared -nopw -xkb -quiet -bg' \
+    'websockify --web=/usr/share/novnc "${PORT:-6080}" localhost:5900 &' \
+    'exec java -Xms128m -Xmx256m -XX:+UseSerialGC -Dorg.lwjgl.util.Debug=true -Dorg.lwjgl.opengl.Display.allowSoftwareOpenGL=true -jar /app/CYBER-QUEST.jar' \
     > /app/entrypoint.sh && \
     chmod +x /app/entrypoint.sh
 

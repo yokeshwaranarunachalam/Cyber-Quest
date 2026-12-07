@@ -1,8 +1,12 @@
 # 🛡️ CYBER QUEST
 
-**A First-Person 3D Cybersecurity Mission Game built with Java 17 — available for Desktop (LWJGL 3 / OpenGL 3.3 Core) and Android (OpenGL ES 3.0).**
+**100% Pure Java 17 First-Person 3D Cybersecurity Mission Game — Desktop (LWJGL 3 / OpenGL 3.3 Core) & Android (OpenGL ES 3.0).**
 
-Immerse yourself in a three-sector cybersecurity operations facility. Walk through GLSL 330-lit corridors, interact with mission terminals, and prove your skills across phishing detection, firewall defense, and cryptography — all wrapped in a tactical glassmorphic HUD inspired by AAA sci-fi interfaces.
+**Author:** YOKESHWARAN A (`Reg. No: 2117250020528`)  
+**Institution:** Rajalakshmi Institute of Technology (RIT), Chennai — B.E. Computer Science and Engineering  
+**Repository:** [https://github.com/yokeshwaranarunachalam/Cyber-Quest](https://github.com/yokeshwaranarunachalam/Cyber-Quest)
+
+Immerse yourself in a three-sector cybersecurity operations facility. Walk through GLSL 330-lit corridors, interact with mission terminals, and prove your skills across phishing detection, firewall defense, and cryptography — all wrapped in a tactical glassmorphic HUD with zero external textures, fonts, or web wrappers.
 
 ---
 
@@ -11,7 +15,7 @@ Immerse yourself in a three-sector cybersecurity operations facility. Walk throu
 ### 🎮 First-Person 3D Exploration
 - Smooth `WASD` / Arrow Keys movement with mouse-look camera control
 - AABB slide-along-wall collision physics for natural movement
-- GLSL 330 directional + beacon point lighting with procedural floor grids and wall seams
+- GLSL 330 directional + beacon point lighting with procedural floor grids, wall seams, and containment tanks
 
 ### 🏢 Three Distinct Facility Sectors
 
@@ -39,17 +43,15 @@ Immerse yourself in a three-sector cybersecurity operations facility. Walk throu
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Dual-Platform Pure Java Architecture
 
-| Component | Version / Details |
-|-----------|-------------------|
-| **Language** | Java 17 LTS |
-| **Desktop Window & Input** | LWJGL 3.3.3 (GLFW bindings), OpenGL 3.3 Core (`#version 330 core`) |
-| **Desktop Build & Packaging** | Apache Maven 3.8+, `maven-shade-plugin 3.5.1` → fat JAR |
-| **Android Graphics & Input** | Pure Android SDK (`GLSurfaceView`), OpenGL ES 3.0 (`#version 300 es`), Multi-Touch |
-| **Android Build Tooling** | Android Gradle Plugin `8.2.2`, Gradle `8.5`, `compileSdk 34`, `minSdk 26` |
-| **Font Rasterization** | Desktop `java.awt.Font` / Android `Bitmap` + `Canvas` + `Paint` → OpenGL texture atlases |
-| **External Assets** | **None** — all geometry, shaders, and fonts are procedural / system-derived |
+| Component | Desktop Implementation | Android Implementation |
+|-----------|------------------------|------------------------|
+| **Language** | Java 17 LTS | Java 17 |
+| **Graphics API** | LWJGL 3.3.3 (GLFW + OpenGL 3.3 Core, `#version 330 core`) | Android SDK `GLSurfaceView` (OpenGL ES 3.0, `#version 300 es`) |
+| **Build & Packaging** | Apache Maven 3.8+, `maven-shade-plugin 3.5.1` → shaded fat JAR | Android Gradle Plugin `8.2.2`, Gradle `8.5`, `compileSdk 34`, `minSdk 26` |
+| **Font Rasterization** | Runtime `java.awt.Font` + `BufferedImage` → OpenGL texture atlas | Runtime `Bitmap` + `Canvas` + `Paint` → OpenGL ES texture atlas |
+| **External Assets** | **None** — 100% procedural geometry, shaders, and UI | **None** — 100% procedural geometry, shaders, and UI |
 
 ---
 
@@ -78,78 +80,47 @@ Immerse yourself in a three-sector cybersecurity operations facility. Walk throu
 
 ---
 
-## 📋 Prerequisites
+## 🚀 Execution & Deployment Commands
 
-- **Java JDK 17+** — [Download from Eclipse Adoptium](https://adoptium.net/) or Oracle
-- **Apache Maven 3.8+** — [Download from Maven](https://maven.apache.org/download.cgi)
-- **GPU with OpenGL 3.3+ support** (any modern dedicated or integrated GPU)
-- **Windows 10/11 (64-bit)** — native libraries are bundled for Windows
+### 1. Local Java 17 Execution (Desktop)
 
-Verify your setup:
-
-```bash
-java -version    # Should show 17 or higher
-mvn -version     # Should show 3.8 or higher
-```
-
----
-
-## 🚀 Build & Run
-
-### Build the Fat JAR
+**Prerequisites:** Java JDK 17+ (`java -version`) and Apache Maven 3.8+ (`mvn -version`).
 
 ```bash
 mvn clean package
+java -jar target/CYBER-QUEST.jar
 ```
 
-This compiles the project and produces a self-contained executable JAR at:
+> **Note:** `maven-shade-plugin` in `pom.xml` outputs the shaded executable JAR to `~/Desktop/CYBER-QUEST.jar` (`${user.home}/Desktop/CYBER-QUEST.jar`). If running from `target/CYBER-QUEST.jar`, copy or symlink the shaded JAR there, or run `java -jar ~/Desktop/CYBER-QUEST.jar` (or `mvn exec:java`).
 
-```
-~/Desktop/CYBER-QUEST.jar
-```
+### 2. Local Docker Execution (`noVNC` on Port `6080`)
 
-### Run from Maven (Developer Mode)
+Run the self-contained Linux container (`Java 17 + Mesa Software OpenGL + Xvfb + Fluxbox + x11vnc + noVNC`):
 
 ```bash
-mvn exec:java
+docker pull yokeshwaran07/cyber-quest:latest
+docker run -d -p 6080:6080 yokeshwaran07/cyber-quest:latest
 ```
 
-### Run the Standalone JAR
+Open in any browser:
 
-```bash
-java -jar ~/Desktop/CYBER-QUEST.jar
+```
+http://localhost:6080/vnc.html?autoconnect=true&resize=scale
 ```
 
-Or simply **double-click** `CYBER-QUEST.jar` on your Desktop.
+### 3. Cloud Container Deployment (Koyeb / Render)
 
----
+Deploy directly from Docker Hub on free or standard container tiers (`512 MB` RAM optimized via `-Xms128m -Xmx256m -XX:+UseSerialGC` and `LIBGL_ALWAYS_SOFTWARE=1`):
 
-## 🐳 Docker Hub & 24/7 Cloud Container Deployment
-
-### 1. Run the Docker Hub Image Locally (`noVNC` on Port `6080`)
-
-1. Pull the pre-built multi-stage Linux image (`Java 17 + Mesa Software OpenGL + Xvfb + x11vnc + noVNC`):
-   ```bash
-   docker pull yokeshwaran07/cyber-quest:latest
+1. Create a new **Web Service** on **Koyeb** or **Render** using image:
    ```
-2. Start the headless 3D container exposing browser-accessible noVNC on port `6080`:
-   ```bash
-   docker run -d -p 6080:6080 --name cyber-quest yokeshwaran07/cyber-quest:latest
+   docker.io/yokeshwaran07/cyber-quest:latest
    ```
-3. Open `http://localhost:6080/vnc.html?autoconnect=true&resize=scale` in any web browser (or connect directly through the `docs/index.html` GitHub Pages portal).
-
-### 2. Host 24/7 on Render, Koyeb, or Hugging Face Spaces
-
-1. **Render / Koyeb:** Create a new **Web Service** backed by Docker image `docker.io/yokeshwaran07/cyber-quest:latest` (or connect this repository's `Dockerfile`), set the exposed container port to **`6080`**, and deploy.
-2. **Hugging Face Spaces:** Create a new **Docker Space**, push or sync `Dockerfile` (with `app_port: 6080` in the Space `README.md` YAML metadata), and wait 30–50 seconds for container initialization.
-3. Paste your live HTTPS container URL into the **Live Cloud Server** bar on the GitHub Pages portal (`docs/index.html`) to stream the 3D simulator directly in-browser.
-
-### 3. Enable Automated GitHub Pages (`github.io`) Deployment
-
-1. Push `docs/index.html`, `docs/.nojekyll`, and `.github/workflows/deploy-pages.yml` to the `main` branch.
-2. Open your repository on GitHub and navigate to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Wait for the **Deploy CYBER QUEST Portal to GitHub Pages** workflow to succeed (or trigger it manually via **Actions → Run workflow**).
-4. Access your published portal at `https://yokeshwaranarunachalam.github.io/Cyber-Quest/` (or `https://2117250020528-yokeshwaran.github.io` if hosted from a user-site repo).
+2. Set the exposed container port / `PORT` environment variable to **`6080`**.
+3. Once live, open the encrypted noVNC stream path on your service domain:
+   ```
+   /vnc.html?autoconnect=true&resize=scale&encrypt=1
+   ```
 
 ---
 
@@ -157,9 +128,8 @@ Or simply **double-click** `CYBER-QUEST.jar` on your Desktop.
 
 1. Open **Android Studio** (Hedgehog / Iguana or newer with JDK 17).
 2. Choose **File → Open** and select the `android/` subdirectory (`CYBER QUEST/android`).
-3. Allow Android Studio to sync Gradle `8.5` with AGP `8.2.2` (`compileSdk 34`, `minSdk 26`, zero external dependencies).
-4. Select **Build → Build Bundle(s) / APK(s) → Build APK(s)** (or run `./gradlew assembleDebug` inside `android/`).
-5. Install the generated debug APK onto a physical Android 8.0+ device or emulator (`android/app/build/outputs/apk/debug/app-debug.apk`), or click **Run ▶** directly in Android Studio.
+3. Allow Gradle `8.5` (`AGP 8.2.2`, `compileSdk 34`, `minSdk 26`) to sync.
+4. Select **Build → Build Bundle(s) / APK(s) → Build APK(s)** (or `./gradlew assembleDebug` inside `android/`) and install onto an Android 8.0+ device or emulator.
 
 ---
 
@@ -167,9 +137,11 @@ Or simply **double-click** `CYBER-QUEST.jar` on your Desktop.
 
 ```
 CYBER QUEST/
-├── pom.xml                          # Desktop Maven config & shade plugin (fat JAR → Desktop)
-├── README.md                        # This file
-├── PROJECT_DETAILS.md               # Detailed Project Report (DPR) — full architecture docs
+├── pom.xml                          # Desktop Maven config & maven-shade-plugin
+├── Dockerfile                       # Multi-stage Java 17 + Mesa + Xvfb + Fluxbox + noVNC (port 6080)
+├── .dockerignore                    # Docker build context exclusions
+├── README.md                        # Project overview & execution guide
+├── PROJECT_DETAILS.md               # Detailed Project Report (DPR) & engineering changelog
 │
 ├── android/                         # Self-contained Android Studio Gradle module (OpenGL ES 3.0)
 │   ├── settings.gradle
@@ -258,6 +230,7 @@ CYBER QUEST/
 
 ---
 
-## 📄 License
+## 📄 License & Credits
 
-This project is developed as an educational cybersecurity simulation. See [PROJECT_DETAILS.md](PROJECT_DETAILS.md) for the full Detailed Project Report (DPR).
+Developed by **YOKESHWARAN A** (`Reg. No: 2117250020528`), Rajalakshmi Institute of Technology, Chennai.  
+See [PROJECT_DETAILS.md](PROJECT_DETAILS.md) for the full Detailed Project Report (DPR).
