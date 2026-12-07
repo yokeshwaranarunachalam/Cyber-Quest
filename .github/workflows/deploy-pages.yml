@@ -1,0 +1,55 @@
+name: Deploy CYBER QUEST to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build shaded Java 17 Desktop JAR
+        run: |
+          mkdir -p "$HOME/Desktop" docs/downloads
+          mvn -B clean package -DskipTests
+          JAR_FILE=$(find "$HOME/Desktop" target -maxdepth 2 -type f -name "*.jar" ! -name "original-*" | head -n 1)
+          test -n "$JAR_FILE"
+          cp "$JAR_FILE" docs/downloads/CYBER-QUEST.jar
+          ls -lh docs/downloads/CYBER-QUEST.jar
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

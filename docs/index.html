@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER QUEST — WebGL 2.0 3D Cybersecurity Simulation</title>
+  <link rel="stylesheet" href="./game.css" />
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- EXPLORING TACTICAL HUD -->
+  <div id="hud-exploring" class="hidden">
+    <div class="hud-top-bar">
+      <div class="hud-box">
+        <div id="hud-sector" class="hud-sector">SECTOR 01 // CYBER LAB</div>
+        <div id="hud-objective" class="hud-objective">Locate Cyber Lab Terminal</div>
+        <div class="hud-stats">
+          <span>SCORE: <strong id="hud-score">0</strong></span>
+          <span>LIVES: <span id="hud-lives" class="pips"></span></span>
+        </div>
+      </div>
+
+      <div class="hud-box compass-box">
+        <div id="hud-compass-dir" class="compass-strip">N &bull; 270&deg;</div>
+        <div id="hud-compass-sub" class="compass-deg">SECTOR HEADING</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="level-pills">
+          <span id="pill-l1" class="pill">L1 ACTIVE</span>
+          <span id="pill-l2" class="pill muted">L2 LOCKED</span>
+          <span id="pill-l3" class="pill muted">L3 LOCKED</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-results" class="btn btn-sm emerald hidden">FINAL RESULTS [F]</button>
+          <button id="btn-hud-pause" class="btn btn-sm">PAUSE [P]</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="waypoint-marker" class="hidden">
+      <div id="wp-label" class="wp-tag">TARGET &bull; 0.0m</div>
+      <div class="wp-diamond"></div>
+    </div>
+
+    <div id="reticle" class="reticle"></div>
+    <div id="prompt-banner" class="hidden"></div>
+    <div id="controls-footer" class="controls-footer">
+      Click 3D View for Mouse Look (or Drag) &bull; <span class="keycap">WASD</span> / <span class="keycap">Arrows</span> Move &bull; <span class="keycap">SPACE</span> Interact &bull; <span class="keycap">P</span> Pause
+    </div>
+
+    <div class="touch-pad">
+      <div></div><button class="touch-btn" data-move="fwd">&uarr;</button><div></div>
+      <button class="touch-btn" data-move="left">&larr;</button>
+      <button class="touch-btn" data-move="back">&darr;</button>
+      <button class="touch-btn" data-move="right">&rarr;</button>
+    </div>
+    <button id="btn-touch-interact" class="btn primary touch-interact">INTERACT [SPACE]</button>
+  </div>
+
+  <!-- START MENU -->
+  <section id="screen-start" class="screen-overlay">
+    <div class="card">
+      <div class="scanline-bar"></div>
+      <div class="badge-row">
+        <span class="pill">WEBGL 2.0 // GLSL ES 3.00 PURE BROWSER EDITION</span>
+        <span class="pill emerald">NO DOCKER &bull; ZERO EXTERNAL ASSETS</span>
+      </div>
+      <h1 class="hero-title">CYBER QUEST</h1>
+      <p class="subtitle">
+        First-Person 3D Cybersecurity Operations Simulator. Navigate three illuminated facility sectors, inspect threats at forensic terminals, enforce firewall policies, and break cryptographic seals to reach the Digital Vault.
+      </p>
+
+      <div class="author-strip">
+        <span><strong>YOKESHWARAN A</strong> &bull; Reg. No: <code>2117250020528</code></span>
+        <span>Rajalakshmi Institute of Technology (RIT), Chennai &bull; B.E. CSE</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="subcard">
+          <h3 style="color: var(--cyan);">SECTOR 01 // CYBER LAB</h3>
+          <p><strong>Phishing Hunter:</strong> Inspect 6 corporate emails for lookalike spoofing, CEO fraud, and macro traps. Pass 70%+ (420/600) to unlock Sector 02.</p>
+        </div>
+        <div class="subcard">
+          <h3 style="color: var(--amber);">SECTOR 02 // SERVER ROOM</h3>
+          <p><strong>Firewall Defender:</strong> Triage 8 live network packets (SSH, HTTPS, RDP, C2, SMB, DNS tunnels). Pass 70%+ (560/800) to open the Vault door.</p>
+        </div>
+        <div class="subcard">
+          <h3 style="color: var(--violet);">SECTOR 03 // DIGITAL VAULT</h3>
+          <p><strong>Encryption Master:</strong> Crack 6 Caesar, substitution, Atbash, and asymmetric key challenges to secure the facility.</p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-start-campaign" class="btn primary">LAUNCH 3D CAMPAIGN [SPACE]</button>
+        <a id="btn-download-jar" class="btn emerald" href="./downloads/CYBER-QUEST.jar" download>DOWNLOAD JAVA 17 DESKTOP JAR</a>
+        <a class="btn" href="https://github.com/yokeshwaranarunachalam/Cyber-Quest" target="_blank" rel="noopener">GITHUB REPOSITORY</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIEFING SCREEN -->
+  <section id="screen-briefing" class="screen-overlay hidden">
+    <div class="card">
+      <div class="scanline-bar"></div>
+      <div class="badge-row">
+        <span class="pill">MISSION BRIEFING // OPERATION CYBER SHIELD</span>
+        <span class="pill gold">PASS GATE: 70% PER SECTOR &bull; +100 / -25 SCORING</span>
+      </div>
+      <h2 style="font-size: 26px; margin-bottom: 8px;">Facility Clearance Protocol</h2>
+      <p class="subtitle">
+        You begin inside the <strong>Cyber Lab</strong> with <strong>3 Security Lives</strong>. Complete each sector's terminal at 70% accuracy or higher to unlock the armored Security Door into the next room.
+      </p>
+      <div class="grid-3">
+        <div class="subcard">
+          <h3 style="color: var(--cyan);">1. MOVE &amp; LOOK</h3>
+          <p>Use <span class="keycap">WASD</span> or <span class="keycap">Arrows</span> to walk, and click inside the viewport for Mouse Look (or click-drag anytime).</p>
+        </div>
+        <div class="subcard">
+          <h3 style="color: var(--amber);">2. TERMINAL INTERACTION</h3>
+          <p>Approach glowing terminals or bulkhead doors until the reticle highlights, then press <span class="keycap">SPACE</span> (or tap Interact).</p>
+        </div>
+        <div class="subcard">
+          <h3 style="color: var(--emerald);">3. RANK EVALUATION</h3>
+          <p>Clear all 3 sectors cleanly (+200 completion bonus, +100 flawless bonus) and reach 1800+ points for <strong>Cyber Guardian</strong>.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-briefing-enter" class="btn primary">ENTER CYBER LAB [SPACE]</button>
+        <button id="btn-briefing-back" class="btn">BACK TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION WORKSTATION MODAL -->
+  <section id="screen-mission" class="screen-overlay hidden">
+    <div class="card">
+      <div class="scanline-bar"></div>
+      <div class="badge-row">
+        <span id="ms-sector-pill" class="pill">LEVEL 1 // PHISHING HUNTER</span>
+        <span id="ms-counter-pill" class="pill muted">CASE 1 / 6</span>
+        <span id="ms-score-pill" class="pill emerald">SCORE: 0 &bull; 0%</span>
+      </div>
+      <div class="progress-track"><div id="ms-progress-fill" class="progress-fill" style="width: 0%;"></div></div>
+
+      <div class="grid-2">
+        <div class="forensic-panel">
+          <h3 id="ms-title" style="font-size: 16px; margin-bottom: 10px;">Challenge Title</h3>
+          <div id="ms-meta" class="meta-grid"></div>
+          <div id="ms-payload" class="payload-box"></div>
+          <div id="ms-verdict" class="verdict-box hidden">
+            <div id="ms-verdict-title" class="verdict-title"></div>
+            <div id="ms-verdict-text" class="verdict-text"></div>
+          </div>
+          <div id="ms-summary" class="hidden" style="margin-bottom: 14px;"></div>
+          <div id="ms-actions" class="btn-row"></div>
+        </div>
+
+        <div class="forensic-panel">
+          <div id="ms-sidebar-title" class="pill" style="margin-bottom: 10px;">FORENSIC TRIAGE GUIDE</div>
+          <ul id="ms-sidebar-list" class="checklist"></ul>
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button id="btn-ms-retry" class="btn btn-sm amber">RETRY LEVEL [R]</button>
+            <button id="btn-ms-close" class="btn btn-sm">EXIT TERMINAL [ESC]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE MENU -->
+  <section id="screen-pause" class="screen-overlay hidden">
+    <div class="card card-narrow">
+      <div class="scanline-bar"></div>
+      <div class="badge-row">
+        <span class="pill">SYSTEM PAUSED</span>
+        <span id="pause-progress" class="pill muted">0 / 3 SECTORS</span>
+      </div>
+      <h2 style="font-size: 24px; margin-bottom: 16px;">Tactical Operations Menu</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="btn-pause-resume" class="btn primary full">[1] RESUME EXPLORATION [ESC / P]</button>
+        <button id="btn-pause-briefing" class="btn full">[2] VIEW MISSION BRIEFING</button>
+        <button id="btn-pause-restart" class="btn amber full">[3] RESTART CAMPAIGN</button>
+        <button id="btn-pause-menu" class="btn crimson full">[4] RETURN TO START MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL RESULTS -->
+  <section id="screen-results" class="screen-overlay hidden">
+    <div class="card">
+      <div class="scanline-bar"></div>
+      <div class="badge-row">
+        <span class="pill gold">CAMPAIGN DEBRIEF // FINAL EVALUATION</span>
+        <span id="res-rank-pill" class="pill">CYBER GUARDIAN</span>
+      </div>
+      <h2 id="res-rank-title" style="font-size: 30px; margin-bottom: 6px;">CYBER GUARDIAN</h2>
+      <p id="res-rank-sub" class="subtitle">All facility sectors verified and secured.</p>
+
+      <div class="grid-4">
+        <div class="subcard">
+          <div class="meta-label">TOTAL VALIDATED SCORE</div>
+          <div id="res-score" class="kpi-num" style="color: var(--cyan);">0</div>
+        </div>
+        <div class="subcard">
+          <div class="meta-label">ACCURACY</div>
+          <div id="res-acc" class="kpi-num" style="color: var(--emerald);">0%</div>
+        </div>
+        <div class="subcard">
+          <div class="meta-label">LIVES REMAINING</div>
+          <div id="res-lives" class="kpi-num" style="color: var(--amber);">3 / 3</div>
+        </div>
+        <div class="subcard">
+          <div class="meta-label">SECTORS CLEARED</div>
+          <div id="res-sectors" class="kpi-num" style="color: var(--violet);">0 / 3</div>
+        </div>
+      </div>
+
+      <div class="grid-3" id="res-breakdown"></div>
+
+      <div class="btn-row">
+        <button id="btn-res-retry" class="btn primary">PLAY AGAIN [R]</button>
+        <a class="btn emerald" href="./downloads/CYBER-QUEST.jar" download>DOWNLOAD DESKTOP JAR</a>
+        <button id="btn-res-menu" class="btn">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
